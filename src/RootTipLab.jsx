@@ -1,156 +1,36 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { makeSyntheticRoots, pixelToRobot, makeTargetReport, PLATE_PIXELS, PLATE_SIZE_M } from './rootTipMath.js';
+import React, {useEffect,useRef,useState} from 'react';
+import {makeSyntheticRoots,pixelToRobot,measureRoot,makeTargetReport,PLATE_PIXELS} from './rootTipMath.js';
 import './rootTipLab.css';
+import ArttRobotics from './ArttRobotics.jsx';
 
-const roots = makeSyntheticRoots();
-const VIEW_X = 77;
-const VIEW_Y = 75;
-const home = { x: 335, y: 110 }; // screen position of illustrative overhead marker, not OT-2 kinematics
-
-function saveDownload(name, content, type) {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function interpolateDisplay(tip, progress) {
-  const target = { x: tip.x + VIEW_X, y: tip.y + VIEW_Y };
-  if (progress <= 0.4) {
-    const t = progress / 0.4;
-    return { x: home.x + (target.x - home.x) * t, y: home.y };
-  }
-  const t = Math.min(1, (progress - 0.4) / 0.6);
-  return { x: target.x, y: home.y + (target.y - home.y) * t };
-}
-
-export default function RootTipLab({ onBack }) {
-  const [selected, setSelected] = useState(0);
-  const [running, setRunning] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [speed, setSpeed] = useState(1);
-  const [showAllTips, setShowAllTips] = useState(true);
-  const [showPath, setShowPath] = useState(true);
-  const [view, setView] = useState('lab');
-  const progressRef = useRef(0);
-  const chosen = roots[selected];
-  const tip = chosen.tip;
-  const robot = pixelToRobot(tip.x, tip.y);
-  const marker = interpolateDisplay(tip, progress);
-  const target = { x: tip.x + VIEW_X, y: tip.y + VIEW_Y };
-  const proposedPath = `M ${home.x} ${home.y} L ${target.x} ${home.y} L ${target.x} ${target.y}`;
-  const pathCount = useMemo(() => roots.reduce((sum, r) => sum + r.points.length, 0), []);
-
-  useEffect(() => {
-    document.title = 'ARTT Interactive Lab | NS Applied AI';
-    return () => { document.title = 'NS Applied AI | Nika Soleimanzadeh'; };
-  }, []);
-
-  useEffect(() => {
-    if (!running) return undefined;
-    let raf;
-    const initial = progressRef.current;
-    const start = performance.now();
-    const duration = 2750 / speed;
-    const tick = (now) => {
-      const p = Math.min(1, initial + (now - start) / duration);
-      progressRef.current = p;
-      setProgress(p);
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setRunning(false);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [running, selected, speed]);
-
-  const choose = (i) => {
-    setRunning(false);
-    progressRef.current = 0;
-    setProgress(0);
-    setSelected(i);
-  };
-  const reset = () => {
-    setRunning(false);
-    progressRef.current = 0;
-    setProgress(0);
-  };
-  const play = () => {
-    if (progressRef.current >= 1) { progressRef.current = 0; setProgress(0); }
-    setRunning(true);
-  };
-  const exportTargets = (format) => {
-    const report = makeTargetReport();
-    if (format === 'json') saveDownload('artt_synthetic_target_report.json', JSON.stringify(report, null, 2) + '\n', 'application/json');
-    else {
-      const keys = ['plant', 'pixel_x', 'pixel_y', 'robot_x_m', 'robot_y_m', 'robot_z_m'];
-      const rows = [keys.join(','), ...report.target_positions.map(r => keys.map(k => r[k]).join(','))];
-      saveDownload('artt_synthetic_targets.csv', rows.join('\n') + '\n', 'text/csv');
-    }
-  };
-
-  return <main className="artt-page">
-    <div className="shell">
-      <div className="artt-navline"><button onClick={onBack}>← Back to the case study</button><span>NS / APPLIED AI &nbsp; · &nbsp; LAB 02</span></div>
-      <div className="artt-intro">
-        <div><p className="artt-eyebrow">INTERACTIVE LABORATORY / PUBLIC-SAFE GEOMETRY</p><h1>From pixels<br/>to <em>robot space.</em></h1><p className="artt-lead">Select a synthetic plant root, inspect its endpoint, and explore how image coordinates are transformed into illustrative robot targets. Watch the two-dimensional path visualization, then export the generated target manifest.</p></div>
-        <div className="artt-intro-stat"><span>05</span><strong>GENERATED ROOTS</strong><small>600 × 600 px synthetic plate</small><div className="artt-mini-line"/></div>
-      </div>
-      <div className="artt-boundary"><span className="artt-status-bullet"/><strong>DEMONSTRATION MODE</strong><p>No client images · No trained U-Net inference · No OT-2 physics simulation · No verified physical calibration</p></div>
-      <div className="artt-lab-grid">
-        <section className="artt-canvas-panel" aria-label="Synthetic root tip coordinate visualization">
-          <div className="artt-panel-head"><div><span>01 / GEOMETRY VIEWER</span><h2>Petri dish / simulated coordinates</h2></div><div className="artt-switches"><button className={view === 'lab' ? 'is-current' : ''} onClick={() => setView('lab')}>Lab view</button><button className={view === 'geometry' ? 'is-current' : ''} onClick={() => setView('geometry')}>Geometry</button></div></div>
-          <div className="artt-svg-container">
-            <svg className="artt-plate-svg" viewBox="0 0 810 760" role="img" aria-label={`Synthetic plant-root plate with five roots and highlighted root ${chosen.id}`}>
-              <defs><pattern id="artt-small-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#a2bba9" strokeOpacity=".13" strokeWidth="1"/></pattern><filter id="artt-tip-glow"><feGaussianBlur stdDeviation="7"/></filter></defs>
-              <rect x="0" y="0" width="810" height="760" rx="18" fill={view === 'lab' ? '#0f1e1c' : '#12211c'} />
-              <rect x={VIEW_X} y={VIEW_Y} width={PLATE_PIXELS} height={PLATE_PIXELS} rx="15" fill="#18312a" stroke="#82ac92" strokeOpacity=".45" strokeWidth="2" />
-              <rect x={VIEW_X} y={VIEW_Y} width={PLATE_PIXELS} height={PLATE_PIXELS} rx="15" fill="url(#artt-small-grid)" />
-              {view === 'lab' && <><circle cx="377" cy="375" r="291" fill="none" stroke="#a3d1af" strokeOpacity=".16" strokeWidth="2"/><circle cx="377" cy="375" r="275" fill="none" stroke="#a3d1af" strokeOpacity=".11" strokeWidth="1"/></>}
-              {roots.map((root, i) => {
-                const path = root.points.map((p, j) => `${j ? 'L' : 'M'} ${p.x + VIEW_X} ${p.y + VIEW_Y}`).join(' ');
-                const highlighted = i === selected;
-                return <g key={root.id}>
-                  <path d={path} stroke={highlighted ? '#bef5c9' : '#638b77'} strokeWidth={highlighted ? 5 : 3} strokeLinecap="round" strokeLinejoin="round" strokeOpacity={highlighted ? 1 : .75} fill="none"/>
-                  {(showAllTips || highlighted) && <g onClick={() => choose(i)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i); } }} role="button" tabIndex="0" aria-label={`Select synthetic root ${root.id}`} className="artt-svg-target" style={{cursor:'pointer'}}>
-                    {highlighted && <circle cx={root.tip.x + VIEW_X} cy={root.tip.y + VIEW_Y} r="22" fill="#a9f6be" opacity=".24" filter="url(#artt-tip-glow)"/>}
-                    <circle cx={root.tip.x + VIEW_X} cy={root.tip.y + VIEW_Y} r={highlighted ? 13 : 9} stroke={highlighted ? '#d9ffe0' : '#e5ae8a'} strokeWidth="2" fill={highlighted ? '#aaf8c2' : '#d99671'}/>
-                    <text x={root.tip.x + VIEW_X + 17} y={root.tip.y + VIEW_Y - 10} fill={highlighted ? '#e9fff0' : '#aecbb4'} fontFamily="monospace" fontSize="14">{String(root.id).padStart(2,'0')}</text>
-                  </g>}
-                </g>;
-              })}
-              {showPath && <path d={proposedPath} fill="none" stroke="#e2c38b" strokeWidth="2" strokeDasharray="8 8" strokeOpacity=".78"/>}
-              <circle cx={target.x} cy={target.y} r="24" stroke="#b8f5cb" fill="none" strokeWidth="1.5" strokeDasharray="4 7"/>
-              <path d={`M ${target.x-32} ${target.y} h 16 M ${target.x+16} ${target.y} h 16 M ${target.x} ${target.y-32} v 16 M ${target.x} ${target.y+16} v 16`} stroke="#b8f5cb" strokeOpacity=".75" strokeWidth="2"/>
-              <g transform={`translate(${marker.x} ${marker.y})`}><circle r="20" fill="#f7ba76" fillOpacity=".08" stroke="#f7ba76" strokeOpacity=".4"/><circle r="10" fill="#f7ba76" stroke="#fff3cc" strokeWidth="2"/><path d="M 0 -23 L 0 -12" stroke="#fff3cc" strokeWidth="3" strokeLinecap="round"/></g>
-              <g fill="#91ad9e" fontFamily="monospace" fontSize="12"><text x="77" y="44">0</text><text x="653" y="44">600 px →</text><text x="77" y="706">↓ 600 px</text><text x="697" y="117">SELECT</text><text x="697" y="136">A TIP</text><text x="697" y="158" fill="#b2dfbd">● {String(chosen.id).padStart(2,'0')}</text><text x="697" y="224">PATH</text><text x="697" y="244">MODEL</text><text x="697" y="265" fill="#eac48c">L-SHAPE</text><text x="697" y="305">2D VIEW</text><text x="697" y="325" fill="#c0d9c5">ONLY</text></g>
-            </svg>
-          </div>
-          <div className="artt-legend"><span><i className="a"/> Synthetic roots</span><span><i className="b"/> Selected target</span><span><i className="c"/> Animated position</span><span><i className="d"/> Illustrative path</span></div>
-          <div className="artt-canvas-controls">
-            <div className="artt-buttons"><button className="artt-primary" onClick={running ? () => setRunning(false) : play}>{running ? 'Ⅱ Pause animation' : progress >= 1 ? '↻ Replay path' : '▶ Animate path'}</button><button onClick={reset}>Reset</button><button onClick={() => choose((selected+1)%roots.length)}>Next root →</button></div>
-            <div className="artt-progress-wrap"><div className="artt-progress-label"><span>ILLUSTRATIVE TRAVEL</span><span>{Math.round(progress*100)}%</span></div><div className="artt-progress-track"><div style={{width:`${progress*100}%`}}/></div></div>
-          </div>
-        </section>
-        <aside className="artt-inspector" aria-label="Coordinates and controls">
-          <div className="artt-inspector-head"><span>02 / TARGET INSPECTOR</span><h2>Target {String(chosen.id).padStart(2,'0')}</h2><p>Derived from known synthetic root polylines, not a detected image region.</p></div>
-          <div className="artt-inspector-block"><span className="artt-block-label">SELECT A PLANT</span><div className="artt-target-buttons">{roots.map((r,i)=><button key={r.id} className={i===selected?'selected':''} onClick={()=>choose(i)} aria-pressed={i===selected}>{String(r.id).padStart(2,'0')}</button>)}</div></div>
-          <div className="artt-inspector-block"><span className="artt-block-label">IMAGE COORDINATES <i>PX</i></span><div className="artt-coord-row"><span>X<small>column</small></span><strong>{tip.x.toFixed(2)}</strong></div><div className="artt-coord-row"><span>Y<small>row</small></span><strong>{tip.y.toFixed(2)}</strong></div></div>
-          <div className="artt-inspector-block"><span className="artt-block-label">ILLUSTRATIVE ROBOT TARGET <i>MM</i></span><div className="artt-coord-row"><span>X<small>from image row</small></span><strong>{(robot.x*1000).toFixed(3)}</strong></div><div className="artt-coord-row"><span>Y<small>from image column</small></span><strong>{(robot.y*1000).toFixed(3)}</strong></div><div className="artt-coord-row"><span>Z<small>hover height</small></span><strong>{(robot.z*1000).toFixed(1)}</strong></div></div>
-          <div className="artt-inspector-block"><span className="artt-block-label">VIEW OPTIONS</span><label className="artt-check"><input type="checkbox" checked={showAllTips} onChange={e=>setShowAllTips(e.target.checked)}/> Show all target markers</label><label className="artt-check"><input type="checkbox" checked={showPath} onChange={e=>setShowPath(e.target.checked)}/> Show illustrative travel path</label><label className="artt-speed">Animation speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option></select></label></div>
-          <div className="artt-assumption"><strong>ASSUMED TRANSFORM</strong><p>600 px → {(PLATE_SIZE_M*1000).toFixed(0)} mm plate. Robot X follows image row, robot Y follows image column, with fixed illustrative origin and 180 mm hover Z.</p></div>
-        </aside>
-      </div>
-      <section className="artt-results">
-        <div className="artt-results-head"><div><p className="artt-eyebrow">03 / GENERATED TARGET MANIFEST</p><h2>Five targets. Zero secret datasets.</h2><p>This table is calculated in your browser using the same published synthetic mapping equations.</p></div><div className="artt-export-buttons"><button onClick={()=>exportTargets('csv')}>↓ Export CSV</button><button onClick={()=>exportTargets('json')}>↓ Export JSON</button></div></div>
-        <div className="artt-table-scroll"><table><thead><tr><th>Plant</th><th>Pixel X</th><th>Pixel Y</th><th>Robot X (m)</th><th>Robot Y (m)</th><th>Robot Z (m)</th></tr></thead><tbody>{roots.map((r,i)=>{const p=pixelToRobot(r.tip.x,r.tip.y);return <tr key={r.id} className={selected===i?'active':''} onClick={()=>choose(i)}><td>ROOT_{String(r.id).padStart(2,'0')}</td><td>{r.tip.x.toFixed(3)}</td><td>{r.tip.y.toFixed(3)}</td><td>{p.x.toFixed(6)}</td><td>{p.y.toFixed(6)}</td><td>{p.z.toFixed(3)}</td></tr>})}</tbody></table></div>
-        <div className="artt-results-footer"><span>{roots.length} generated roots · {pathCount} polyline points</span><span>CALIBRATION VERIFIED: FALSE · ROBOT EXECUTED: FALSE</span></div>
-      </section>
-      <section className="artt-notes"><div><span>WHAT'S REAL</span><h3>The engineering research.</h3><p>The original project documents petri-dish detection, trained root segmentation, root-length analysis, image-to-robot integration, and simulation-based PI/RL comparisons. This browser exercise reproduces only the public-safe synthetic coordinate handoff.</p></div><div><span>WHAT'S ILLUSTRATIVE</span><h3>This interface and path animation.</h3><p>Here, the drawn roots are generated from mathematical polylines. Selecting a root uses its known endpoint. The moving marker follows an illustrative L-shaped screen path—not actual robot motion, PyBullet kinematics, or a learned controller.</p></div></section>
-    </div>
-  </main>;
+const roots=makeSyntheticRoots();
+const palette=['#b5efb9','#e7c17f','#90cde4','#c7b1ed','#edaa9b'];
+const stages=[
+  {label:'01 / Input',title:'Synthetic plate',detail:'Generated geometry represents a plate of seedlings. No photographs are loaded.'},
+  {label:'02 / Mask',title:'Illustrative root mask',detail:'White strokes represent known generated roots. This is not a U-Net prediction.'},
+  {label:'03 / Trace',title:'Primary-root measurement',detail:'Measure the generated primary polyline by summing Euclidean segment distances. Branches are excluded.'},
+  {label:'04 / Target',title:'Coordinate handoff',detail:'Map the known endpoint into an assumed robot frame. Animate an illustrative 2D path, not a controller rollout.'}
+];
+const benchmark=[{name:'Tuned PI/PID',error:.17874200911019822,settled:13,time:.2769230769230769},{name:'SAC',error:.5609258802388296,settled:12,time:.44839743589743597}];
+function path(points){return points.map((p,i)=>`${i?'L':'M'} ${p.x} ${p.y}`).join(' ')}
+function save(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function Architecture(){return <section className="artt-section"><p className="artt-kicker">ENGINEERING / 01</p><h2>One pipeline. Two disciplines.</h2><p className="artt-muted">The original research joined image segmentation, root tracing and simulated robotic control. The browser lab illustrates the interfaces between these stages.</p><div className="artt-pipeline">{[['01','Crop','Classical CV / dish ROI'],['02','Segment','Residual U-Net / 512² grayscale'],['03','Measure','Root grouping / primary length'],['04','Transform','Pixel → robot coordinates'],['05','Control','PI and SAC / OT-2 simulation']].map(([n,t,d])=><div key={n}><small>{n}</small><strong>{t}</strong><span>{d}</span></div>)}</div><div className="artt-architecture"><div><p className="artt-kicker">RESIDUAL U-NET / ARCHITECTURE SCHEMATIC</p><h3>Preserve the thin structures.</h3><p className="artt-muted">Four encoder and decoder levels, residual convolution blocks, group normalization and skip connections. Sigmoid produces a binary root probability map. Original training combined Dice, BCE and soft-clDice losses.</p></div><svg viewBox="0 0 560 220" role="img" aria-label="U-Net encoder and decoder with four skip connections"><defs><marker id="artt-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8bac99"/></marker></defs>{[0,1,2,3].map(i=>{const x=28+i*57,y=18+i*39,xx=532-i*57;return <g key={i}><path d={`M${x+24} ${y+12}H${xx-24}`} stroke="#739582" strokeDasharray="5 5" fill="none" markerEnd="url(#artt-arr)"/><path d={`M${x} ${y+24}L${x+57} ${y+39}`} stroke="#8bac99" fill="none"/><path d={`M${xx-57} ${y+39}L${xx} ${y+24}`} stroke="#8bac99" fill="none"/><rect x={x-23} y={y} width="46" height="25" rx="4" fill="#34634d"/><rect x={xx-23} y={y} width="46" height="25" rx="4" fill="#785e39"/><text x={x} y={y+16} textAnchor="middle">{16*2**i}</text><text x={xx} y={y+16} textAnchor="middle">{16*2**i}</text></g>})}<rect x="250" y="174" width="60" height="26" rx="4" fill="#497563"/><text x="280" y="191" textAnchor="middle">256</text><text x="28" y="10" textAnchor="middle" className="artt-diagram-label">IN</text><text x="532" y="10" textAnchor="middle" className="artt-diagram-label">OUT</text></svg></div></section>}
+export default function RootTipLab({onBack}){
+  const [stage,setStage]=useState(3),[selected,setSelected]=useState(0),[running,setRunning]=useState(false),[progress,setProgress]=useState(0),[speed,setSpeed]=useState(1),[all,setAll]=useState(true),[showPath,setShowPath]=useState(true);
+  const ref=useRef(0);const r=roots[selected],m=measureRoot(r),robot=pixelToRobot(r.tip.x,r.tip.y);const home={x:300,y:25};
+  const marker=progress<.4?{x:home.x+(r.tip.x-home.x)*progress/.4,y:home.y}:{x:r.tip.x,y:home.y+(r.tip.y-home.y)*(progress-.4)/.6};
+  useEffect(()=>{document.title='ARTT Research Lab | NS Applied AI';return()=>{document.title='NS Applied AI | Nika Soleimanzadeh'}},[]);
+  useEffect(()=>{if(!running)return;let raf;const initial=ref.current,start=performance.now();const tick=now=>{const p=Math.min(1,initial+(now-start)/(2750/speed));ref.current=p;setProgress(p);if(p<1)raf=requestAnimationFrame(tick);else setRunning(false)};raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)},[running,speed]);
+  function reset(){setRunning(false);ref.current=0;setProgress(0)}
+  function choose(i){reset();setSelected(i)}
+  function changeStage(i){reset();setStage(i)}
+  function play(){if(ref.current>=1){ref.current=0;setProgress(0)}setRunning(true)}
+  function exportReport(format){const report=makeTargetReport();if(format==='json')save('artt_synthetic_targets.json',JSON.stringify(report,null,2),'application/json');else{const fields=Object.keys(report.target_positions[0]);save('artt_synthetic_targets.csv',[fields.join(','),...report.target_positions.map(r=>fields.map(k=>r[k]).join(','))].join('\n'),'text/csv')}}
+  return <main className="artt-page"><div className="shell"><div className="artt-navline"><button onClick={onBack}>← Back to case study</button><span>NS APPLIED AI / LAB 02</span></div><header className="artt-intro"><p className="artt-kicker">COMPUTER VISION × ROBOTICS</p><h1>From pixels to <em>precision.</em></h1><p>Explore the engineering behind autonomous plant root analysis and robot-space targeting, from a synthetic plate to measurable coordinates.</p></header><div className="artt-boundary"><strong>SYNTHETIC SHOWCASE</strong><span>No client images, trained-model inference, physical calibration or live OT-2 simulation. Historical results and schematic trajectory replays are separate from this interactive exercise.</span></div>
+  <div className="artt-stats">{[['0.8024','Validation F1','Historical U-Net validation'],['4th','Competition rank','16.159% private sMAPE'],['0.179 mm','Mean PI error','13 matched simulator targets'],['5','Generated roots','Interactive geometry']].map(([v,l,d])=><div key={l}><small>{l}</small><strong>{v}</strong><span>{d}</span></div>)}</div>
+  <section className="artt-section"><p className="artt-kicker">INTERACTIVE / 01</p><h2>Explore the root-to-robot workflow.</h2><div className="artt-tabs" aria-label="Workflow stages">{stages.map((s,i)=><button key={s.label} className={stage===i?'active':''} aria-pressed={stage===i} onClick={()=>changeStage(i)}>{s.label}</button>)}</div><div className="artt-lab-grid"><div className="artt-panel"><div className="artt-panel-head"><h3>{stages[stage].title}</h3><p>{stages[stage].detail}</p></div><div className="artt-plate"><svg viewBox="-26 -26 652 652" role="img" aria-label={`Synthetic plate, ${stages[stage].title}, selected root ${r.id}`}><defs><pattern id="artt-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#b6e4c4" strokeOpacity=".12" fill="none"/></pattern></defs><rect width="600" height="600" rx="14" fill={stage===1?'#050908':'#213a2e'} stroke="#719885" strokeWidth="2"/>{stage!==1&&<rect width="600" height="600" rx="14" fill="url(#artt-grid)"/>}{roots.map((root,i)=>{const color=stage===1?'#fff':stage===0?'#d4dfb9':palette[i],active=i===selected;return <g key={root.id}>{stage===0&&<g fill="#89b87d"><ellipse cx={root.points[0].x-10} cy="62" rx="13" ry="6"/><ellipse cx={root.points[0].x+10} cy="60" rx="13" ry="6"/></g>}{root.branches.map((b,j)=><path key={j} d={path(b)} stroke={color} strokeWidth={stage===1?3:2} strokeOpacity={stage>=2?.55:1} fill="none" strokeLinecap="round"/>)}<path d={path(root.points)} stroke={color} strokeWidth={stage===1?6:active?5:3.5} fill="none" strokeLinecap="round"/>{stage>=2&&(all||active)&&<g role="button" tabIndex={0} aria-label={`Select root ${root.id}`} onClick={()=>choose(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i)}}} className="artt-target"><circle cx={root.tip.x} cy={root.tip.y} r={active?11:7} fill={color} stroke="#f1fff0" strokeWidth={active?2:1}/><text x={root.tip.x+15} y={root.tip.y+4} fill={color}>{root.id}</text></g>}</g>})}{stage===3&&<>{showPath&&<path d={`M${home.x} ${home.y}H${r.tip.x}V${r.tip.y}`} stroke="#e9bf82" strokeWidth="2" strokeDasharray="8 7" fill="none"/>}<circle cx={marker.x} cy={marker.y} r="11" fill="#ecc184" stroke="#fff0c8" strokeWidth="2"/><circle cx={r.tip.x} cy={r.tip.y} r="20" stroke="#c5f1cb" strokeDasharray="3 4" fill="none"/></> }<text x="0" y="-8" className="artt-axis">0 px</text><text x="600" y="-8" textAnchor="end" className="artt-axis">600 px →</text><text x="0" y="620" className="artt-axis">600 px ↓</text></svg></div>{stage===3&&<div className="artt-controls"><button className="primary" onClick={running?()=>setRunning(false):play}>{running?'Pause':progress>=1?'Replay path':'Animate path'}</button><button onClick={reset}>Reset</button><label>Speed <select value={speed} onChange={e=>setSpeed(+e.target.value)}><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label><div className="artt-progress"><span>Illustrative travel {Math.round(progress*100)}%</span><div><i style={{width:`${progress*100}%`}}/></div></div></div>}</div><aside className="artt-panel artt-inspector"><p className="artt-kicker">TARGET INSPECTOR</p><h3>Root {String(r.id).padStart(2,'0')}</h3><div className="artt-root-buttons">{roots.map((rr,i)=><button key={rr.id} aria-pressed={selected===i} className={selected===i?'active':''} onClick={()=>choose(i)}>{rr.id}</button>)}</div><dl>{[['Primary length',`${m.lengthPx.toFixed(2)} px`],['Assumed length',`${m.lengthMm.toFixed(2)} mm`],['Illustrative branches',m.branchCount],['Endpoint column',`${r.tip.x.toFixed(2)} px`],['Endpoint row',`${r.tip.y.toFixed(2)} px`],['Robot X',`${(robot.x*1000).toFixed(3)} mm`],['Robot Y',`${(robot.y*1000).toFixed(3)} mm`],['Hover Z',`${(robot.z*1000).toFixed(1)} mm`]].map(([l,v])=><div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl><label><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Show all target markers</label><label><input type="checkbox" checked={showPath} onChange={e=>setShowPath(e.target.checked)}/> Show illustrative path</label><p className="artt-muted">Assumes a 150 mm / {PLATE_PIXELS} px plate. Axis order: image row → robot X; column → robot Y. Not physically calibrated.</p></aside></div></section>
+  <section className="artt-section"><div className="artt-section-head"><div><p className="artt-kicker">OUTPUT / 02</p><h2>Generated target manifest.</h2></div><div className="artt-controls"><button onClick={()=>exportReport('csv')}>Export CSV ↓</button><button onClick={()=>exportReport('json')}>Export JSON ↓</button></div></div><div className="artt-table"><table><thead><tr>{['Root','Length px','Assumed mm','X px','Y px','Robot X mm','Robot Y mm','Z mm'].map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>{roots.map((rr,i)=>{const a=measureRoot(rr),p=pixelToRobot(rr.tip.x,rr.tip.y);return <tr key={rr.id} className={selected===i?'active':''}><td><button onClick={()=>choose(i)}>Root {rr.id}</button></td><td>{a.lengthPx.toFixed(2)}</td><td>{a.lengthMm.toFixed(2)}</td><td>{rr.tip.x.toFixed(2)}</td><td>{rr.tip.y.toFixed(2)}</td><td>{(p.x*1000).toFixed(3)}</td><td>{(p.y*1000).toFixed(3)}</td><td>{(p.z*1000).toFixed(1)}</td></tr>})}</tbody></table></div></section>
+  <Architecture/>
+  <ArttRobotics/>
+  <section className="artt-section"><p className="artt-kicker">EVALUATION / HISTORICAL EXPERIMENTS</p><h2>Compare the controllers.</h2><p className="artt-muted">Recorded matched-target simulator experiment: 13 targets across 3 plates, shared start, 600-step cap, 1 mm tolerance for 10 consecutive steps, 240 Hz. Lower error and simulated time are better. The matched benchmark favors PI on mean error, settling and mean simulated time; the learned policy is an alternative, not a demonstrated improvement.</p><div className="artt-bench">{[{title:'Mean final error',key:'error',unit:'mm',max:1},{title:'Settled targets',key:'settled',unit:'/ 13',max:13},{title:'Mean simulated time',key:'time',unit:'s',max:.6}].map(g=><div key={g.key} className="artt-panel"><h3>{g.title}</h3>{benchmark.map((b,i)=><div key={b.name} className="artt-bar"><div><span>{b.name}</span><strong>{g.key==='settled'?b[g.key]:b[g.key].toFixed(3)} {g.unit}</strong></div><div className="track"><i style={{width:`${b[g.key]/g.max*100}%`,background:i?'#d4ad79':'#9ee3b0'}}/></div></div>)}</div>)}</div><p className="artt-muted">Both controllers finished 13/13 targets within 1 mm; SAC met the settling-duration requirement on 12/13. No unsafe events in this specific run. Historical aggregate results, not generated by the browser. Physical targeting accuracy and deposit success were not established.</p><div className="artt-notes"><div><h3>What was trained</h3><p>Residual U-Net (2,030,817 parameters), trained on 9,600 patches and validated on 612 patches; recorded best F1 0.8024. Competition private sMAPE 16.159% for the separate root-length pipeline.</p></div><div><h3>What this showcase executes</h3><p>Deterministic synthetic geometry, primary-polyline measurement, coordinate mapping, export and illustrative animation. No model checkpoints, client data, real inference or robot physics are included. Recorded independent SAC trajectories are shown as separate schematic replays.</p></div></div></section></div></main>
 }
