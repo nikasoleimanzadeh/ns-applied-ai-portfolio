@@ -1,3 +1,4 @@
+import { XPASS_AVAILABLE } from './xpassRelease.js';
 /**
  * NS Applied AI content registry.
  * All project claims and links should be reviewed against their source repositories.
@@ -27,8 +28,8 @@ export const projects = [
     tagline: 'From trained image classifier to an interactive inspection prototype.',
     category: 'Computer vision',
     tags: ['Machine learning', 'Computer vision', 'Software'],
-    status: 'Demo integration pending',
-    statusKind: 'testing',
+    status: XPASS_AVAILABLE ? 'Interactive research lab' : 'Demo integration pending',
+    statusKind: XPASS_AVAILABLE ? 'research' : 'testing',
     featured: true,
     visual: 'scanner',
     index: '01',

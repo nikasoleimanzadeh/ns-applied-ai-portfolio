@@ -1,0 +1,25 @@
+/* XPASS-specific layout only. Shared dashboard styles come from sentinelFlowLab.css. */
+.xp-page .xp-tag{font:11px var(--mono);letter-spacing:.07em;color:#9ab1a8;border:1px solid #36574c;padding:7px 10px;white-space:nowrap}
+.xp-page .xp-inspection{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch}
+.xp-page .xp-image-panel,.xp-page .xp-assessment{min-width:0}
+.xp-page .xp-filename{font-size:13px;margin:3px 0 0;overflow-wrap:anywhere}
+.xp-page .xp-example-controls{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;margin:14px 0}
+.xp-page .xp-example-controls select{width:100%;min-width:0}
+.xp-page .xp-image{height:clamp(240px,34vw,420px);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #36574c}
+.xp-page .xp-image img{display:block;width:100%;height:100%;object-fit:contain}
+.xp-page .xp-image-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:10px var(--mono);letter-spacing:.035em;color:#9ab1a8;margin-top:12px}
+.xp-page .xp-prediction{padding:18px 0 12px;border-bottom:1px solid #2d4740}
+.xp-page .xp-prediction small{font:11px var(--mono);letter-spacing:.08em}
+.xp-page .xp-prediction h3{font:600 clamp(21px,2.4vw,31px)/1.2 var(--display);letter-spacing:-.035em;margin:8px 0 0;overflow-wrap:anywhere}
+.xp-page .xp-class-scores .sf-hypothesis{border:0;padding:4px 0;font-size:13px}
+.xp-page .xp-class-scores .sf-track{height:7px;margin:5px 0 14px}
+.xp-page .xp-assessment-meta,.xp-page .xp-model-spec dl{margin:18px 0}
+.xp-page .xp-assessment-meta div,.xp-page .xp-model-spec dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2c403d;font-size:12px}
+.xp-page dt{color:#9ab1a8}.xp-page dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.xp-page .xp-queue-name{margin-left:10px}
+.xp-page .xp-queue td:nth-child(3),.xp-page .xp-queue td:nth-child(4){font-variant-numeric:tabular-nums}
+.xp-page .xp-bench-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.xp-page .xp-matrix-correct{background:#80dfb530;color:#a1ebc7}.xp-page .xp-matrix-error{background:#f0be7b22;color:#f0be7b}
+.xp-page .xp-evidence .sf-kpis{margin:16px 0 4px}
+@media(max-width:780px){.xp-page .xp-inspection,.xp-page .xp-bench-grid{grid-template-columns:1fr}.xp-page .xp-image{height:clamp(240px,60vw,390px)}}
+.xp-page .xp-icon-btn{display:inline-flex;align-items:center;gap:8px}.xp-page .xp-picker{flex:1 0 100%;min-width:0;padding-top:12px;border-top:1px solid #2d4740}.xp-page .xp-picker h3{margin:0}.xp-page .xp-picker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}.xp-page button.xp-example{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:7px;min-width:0;padding:8px;border-radius:0}.xp-page .xp-example img{width:100%;height:100px;object-fit:contain;background:#fff}.xp-page .xp-example span{font:10px var(--mono);letter-spacing:.07em;color:#a1ebc7}.xp-page .xp-example small{overflow-wrap:anywhere;font-size:11px}.xp-page .xp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:290px;background:#101b20;border:1px dashed #36574c;margin-top:15px;padding:24px;color:#a5bdb3}.xp-page .xp-empty strong{color:#d9e9e3;font-size:18px}.xp-page .xp-empty svg{width:26px;height:26px;color:#80dfb5}.xp-page .xp-empty p{margin:0;font-size:13px}.xp-page .xp-scan-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}.xp-page .xp-scan-btn{font-weight:700}.xp-page .xp-verdict{padding:18px 16px;margin:18px 0;border:1px solid #36574c;background:#172f28;border-left:3px solid #80dfb5}.xp-page .xp-verdict strong{display:block;font:600 clamp(20px,2.1vw,27px)/1.2 var(--display);letter-spacing:-.03em}.xp-page .xp-verdict small{display:block;margin-top:8px}.xp-page .xp-verdict-alert{background:#28231c;border-color:#735e38;border-left-color:#f0be7b;color:#f0be7b}.xp-page .xp-verdict-normal{color:#a1ebc7}.xp-page .xp-source{font-size:12px;color:#9ab1a8}.xp-page .xp-source a{color:#a1ebc7}@media(max-width:900px){.xp-page .xp-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.xp-page .xp-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

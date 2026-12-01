@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "mode": "saved-model-results",
+  "model_sha256": "b2479055edeb40a2a509afc53137c800b051a99191a8045c0525829f83a6b256",
+  "source": "Research sample set \u00b7 Harvard Dataverse",
+  "class_names": [
+    "Train No sharp",
+    "Train Sharp"
+  ],
+  "samples": [
+    {
+      "id": "sample-01",
+      "name": "Image100.jpg",
+      "image": "sample-01-input.png",
+      "scores": [
+        0.00015481605078093708,
+        0.9998451471328735
+      ],
+      "index": 1,
+      "width": 508,
+      "height": 575,
+      "source_sha256": "d48d06ed2f889a23c9c62a177f6a37d2cf34781e87b01656280da65cf645d4e7"
+    },
+    {
+      "id": "sample-02",
+      "name": "Image101.jpg",
+      "image": "sample-02-input.png",
+      "scores": [
+        5.096242148283636e-06,
+        0.9999948740005493
+      ],
+      "index": 1,
+      "width": 610,
+      "height": 667,
+      "source_sha256": "e4609eb18858d75b0a79e6b0d6dcb725a16d80f92d7644efc100de381ffe291e"
+    },
+    {
+      "id": "sample-03",
+      "name": "Image102.jpg",
+      "image": "sample-03-input.png",
+      "scores": [
+        5.998934398121492e-07,
+        0.9999994039535522
+      ],
+      "index": 1,
+      "width": 596,
+      "height": 627,
+      "source_sha256": "c0b2544b1748cc5a94304c18234880b4a6855a4c6652778fe87a6ee81dd80cfb"
+    },
+    {
+      "id": "sample-04",
+      "name": "Image103.jpg",
+      "image": "sample-04-input.png",
+      "scores": [
+        0.9999476671218872,
+        5.228710506344214e-05
+      ],
+      "index": 0,
+      "width": 790,
+      "height": 694,
+      "source_sha256": "51846a83f609902f33b788d3ffc34055fe0430c29a77a967d0d481ba6d33cd2f"
+    },
+    {
+      "id": "sample-05",
+      "name": "Image104.jpg",
+      "image": "sample-05-input.png",
+      "scores": [
+        1.985023629913485e-07,
+        0.9999997615814209
+      ],
+      "index": 1,
+      "width": 500,
+      "height": 616,
+      "source_sha256": "34ed92300ad0645272a75ab04391da1763378920b88b0c8a2a8e082721af853c"
+    },
+    {
+      "id": "sample-06",
+      "name": "Image105.jpg",
+      "image": "sample-06-input.png",
+      "scores": [
+        0.004439830780029297,
+        0.9955601692199707
+      ],
+      "index": 1,
+      "width": 610,
+      "height": 667,
+      "source_sha256": "59e4e78f24bd7c6ad55f56edbac876b731ea9b82e38be88b0b5f02f0daf8b1ca"
+    }
+  ]
+}
