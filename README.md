@@ -82,7 +82,7 @@ If you already initialized the website folder as a Git repository, don't run `gi
 - XPass includes real source code and trained model artifacts, but its hosted Streamlit inference has not yet been verified. The app's README notes its 94% test accuracy and 11 missed sharp images; it is **not** an operational security-screening system.
 - Root Tip's README explicitly flags a public-asset/client-data audit. **Before sending recruiters to that repository, resolve any data rights and publication concerns and check its full history.** The website currently withholds its source link while still showing a text-only case study.
 - SentinelFlow remains in development; the project does not claim a trained, deployed intrusion detector.
-- Marbet's current public repo is empty. The website hides a link to that empty repo until actual content is published.
+- [Marbet](https://github.com/nikasoleimanzadeh/marbet-rag-chatbot) has a case study at `#/projects/marbet` and an interactive guide at `#/labs/marbet`. The demo uses a fictional cruise with optional Cloudflare Workers AI inference. The historical development results describe the Python and Qwen project.
 - MLOps, GIS, stocks and broader data-science descriptions are placeholders to be confirmed and expanded with real artifacts.
 - No personal email, LinkedIn address or resume was invented. Add only contact details you choose to publish.
 
@@ -97,3 +97,14 @@ React 19 · Vite 7 · HTML/CSS · Vanilla SVG illustrations · Cloudflare Pages 
 ## Version 2: Root Tip interactive lab
 
 The Root Tip case study now includes an interactive public-safe geometric demonstration at `#/labs/root-tip`. See `ARTT_LAB.md` for accurate scope, behavior, and how to test it. Run `npm run test:root-lab` to validate the browser-side math against the original Python synthetic coordinate demo's mapping assumptions. This does **not** imply live U-Net or OT-2 simulator deployment.
+
+
+## Marbet cruise guide
+
+Run `node --test src/marbet/guide.test.js` and `npm run build`, then start the site with `npm run dev`. Try “How long is the trolley tour?”, choose Bellford and follow up with “And Reedhaven?”. Select a citation to see the source. The chat also supports `/source`, `/guide` and `/reset`.
+
+The public [sample](https://github.com/nikasoleimanzadeh/marbet-rag-chatbot/tree/9672d34a026f419f75a71bdcba9de734df61c2bd/sample) supplies the fictional passages, quotes and aliases in `src/marbet/sample.js`. The regression cases in `examples.json` come from its 24 example turns and the 12 additional examples in `focus_assist.py`. The browser uses these cases to offer examples and check replies. The service receives no reference answers or test labels. A match on these examples says nothing about accuracy on unfamiliar questions.
+
+Guide mode keeps chat in the browser. The hosted mode sends the current question and brief topic IDs to a Pages Function for Qwen selection. The browser keeps up to 50 turns in memory and clears them on reset or when leaving the lab. For local inference and the original evaluation, see the [Python project](https://github.com/nikasoleimanzadeh/marbet-rag-chatbot/blob/main/docs/evaluation.md).
+
+See [Marbet setup](MARBET.md) for deployment, the optional AI binding, download files and the live smoke test.

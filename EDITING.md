@@ -64,7 +64,7 @@ Edit design tokens at the top of `src/styles.css` (`--lime`, `--ink`, `--panel`,
 1. **XPass:** app/model code exists; live deployment unverified.
 2. **Root Tip:** substantial code and docs; publisher/restricted-asset review required.
 3. **SentinelFlow:** project README exists; ML detector and app not yet verified.
-4. **Marbet:** public repository empty; no live chat claims.
+4. **Marbet** supports local guide lookups and hosted Qwen selection. See [Marbet setup](MARBET.md). Keep sample data fictional and cite the separate Python evaluation only for the historical results. Run `node --test src/marbet/guide.test.js` after changing the guide.
 5. **MLOps:** case study pending verified public source/evidence.
 6. **GIS:** avoid sharing private client information without permission.
 7. **Data science / financial work:** replace placeholders with named, documented projects.
