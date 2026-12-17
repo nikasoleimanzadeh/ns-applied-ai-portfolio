@@ -198,7 +198,7 @@ function PlateInspector() {
         <h2 id="npec-inspect-heading" tabIndex={-1}>Inspect a synthetic plate</h2>
         <p>Switch views or select a root to highlight the primary path used for its measurement.</p>
       </div>
-      <p className="npec-scope"><strong>Synthetic walkthrough.</strong> The browser generates the plates, reference masks, and measurements from procedural geometry.</p>
+      <p className="npec-scope"><strong>Interactive plate workflow.</strong> The browser generates the plates, reference masks, and measurements from procedural geometry.</p>
       <div className="npec-inspector">
         <figure className="npec-card npec-figure">
           <div className="npec-toolbar">
@@ -295,7 +295,7 @@ function ReleaseWalkthrough() {
               <summary>Inspect the Prometheus observation</summary>
               <pre tabIndex={0}>{'inference_duration_seconds_count{model_version="archive-checkpoint",status="success"} 1\ninference_duration_seconds_sum{model_version="archive-checkpoint",status="success"} 31.082'}</pre>
             </details>
-            <p className="npec-secondary">Single local CPU observation from the original application. The synthetic plate inspector runs independently of that check.</p>
+            <p className="npec-secondary">Recorded local CPU verification of the original application; the procedural plate inspector illustrates the workflow separately.</p>
             <SourceLink path="src/npec_vision/api/metrics.py">View the metric implementation</SourceLink>
           </div>
         )}

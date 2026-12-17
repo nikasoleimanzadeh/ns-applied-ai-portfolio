@@ -12,8 +12,8 @@ function RecordedMotion() {
   const [active, setActive] = useState(null);
   return <section className="artt-section" aria-labelledby="artt-recorded-title">
     <p className="artt-kicker">ROBOTICS / RECORDED MOTION</p>
-    <h2 id="artt-recorded-title">From policy to pipette movement.</h2>
-    <p className="artt-muted">Two successful episodes selected from the frozen SAC holdout. These custom schematic GIFs use sampled recorded XYZ positions and distance errors, not the original PyBullet textures or camera frames. Playback is slowed for visibility; it does not represent simulation time.</p>
+    <h2 id="artt-recorded-title">Recorded SAC trajectories</h2>
+    <p className="artt-muted">Two selected successful SAC holdout episodes are visualized using schematic animations of recorded XYZ positions and distance errors. Playback is slowed to make the trajectories easier to inspect.</p>
     <div className="artt-recordings">
       {recordings.map(r => <article key={r.id} className="artt-panel artt-recording">
         <header><span className="artt-kicker">SAC / {r.id.toUpperCase()}</span><h3>{r.name}</h3></header>
@@ -24,18 +24,18 @@ function RecordedMotion() {
           <dl><div><dt>Start distance</dt><dd>{r.distance}</dd></div><div><dt>Final error</dt><dd>{r.error}</dd></div><div><dt>Steps</dt><dd>{r.steps}</dd></div></dl>
           <button type="button" className={active === r.id ? '' : 'primary'} aria-pressed={active === r.id} onClick={() => setActive(current => current === r.id ? null : r.id)}>{active === r.id ? 'Stop replay' : 'Play replay'}</button>
         </div>
-        <p className="artt-muted artt-recording-note">Recorded successful example, not an estimate of overall controller performance.</p>
+        <p className="artt-muted artt-recording-note">Selected successful holdout episode · recorded trajectory</p>
       </article>)}
     </div>
-    <p className="artt-muted">The classical PI controller is evaluated below. Original simulator footage is not bundled because redistribution rights for the course simulator's visual assets are not established.</p>
+    <p className="artt-muted">These schematic visualizations preserve the recorded motion data while keeping course simulator visual assets separate.</p>
   </section>;
 }
 
 function ControllerResults() {
   return <section className="artt-section" aria-labelledby="artt-controller-title">
     <p className="artt-kicker">ROBOTICS / SELECTED ACHIEVEMENTS</p>
-    <h2 id="artt-controller-title">Two paths to precise positioning.</h2>
-    <p className="artt-muted">Classical closed-loop control and learned continuous control were developed and evaluated independently. Results below come from different experiments, not from a common test set.</p>
+    <h2 id="artt-controller-title">PI and SAC controller results</h2>
+    <p className="artt-muted">Two independently evaluated control approaches: classical closed-loop control and learned continuous control.</p>
     <div className="artt-controller-grid">
       <article className="artt-panel artt-controller-card">
         <p className="artt-kicker">01 / CLASSICAL CONTROL</p><h3>PI controller</h3>
@@ -46,13 +46,13 @@ function ControllerResults() {
       </article>
       <article className="artt-panel artt-controller-card">
         <p className="artt-kicker">02 / LEARNED CONTROL</p><h3>SAC reinforcement learning</h3>
-        <strong className="artt-hero-metric">67.21<span> µm</span></strong><p className="artt-metric-caption">Best individual final error (wide_24, 158.505 mm initial distance), not mean accuracy.</p>
+        <strong className="artt-hero-metric">67.21<span> µm</span></strong><p className="artt-metric-caption">Best individual final error · wide_24 · 158.505 mm initial distance</p>
         <div className="artt-controller-metrics"><div><small>Settled on holdout</small><strong>87/100</strong><span>Frozen 100-case evaluation</span></div><div><small>Mean final error</small><strong>0.641 mm</strong><span>All 100 holdout cases</span></div></div>
-        <p className="artt-muted">Soft Actor-Critic, continuous actions, reward design, imitation fine-tuning and deterministic evaluation. Zero episodes were flagged unsafe in this specific holdout; that does not establish safety in deployment.</p>
-        <details><summary>Experiment notes</summary><p>87/100 cases finished below 1 mm and settled. The best individual final error was 0.067210 mm; the full holdout mean was 0.64112572 mm. The two replayed cases are selected successes, not the best case or a representative sample.</p></details>
+        <p className="artt-muted">Soft Actor-Critic, continuous actions, reward design, imitation fine-tuning and deterministic evaluation. Zero episodes were flagged unsafe in the 100-case simulator holdout.</p>
+        <details><summary>Experiment notes</summary><p>87/100 cases finished below 1 mm and settled. The best individual final error was 0.067210 mm; the full holdout mean was 0.64112572 mm. The two trajectory replays illustrate selected successful cases; aggregate performance is measured across the full holdout.</p></details>
       </article>
     </div>
-    <p className="artt-muted">All figures are historical simulator results. Real-world camera registration, liquid deposition and robot accuracy have not been independently established.</p>
+    <p className="artt-muted">All controller metrics describe simulator experiments. Hardware registration, liquid deposition and physical accuracy require separate experimental validation.</p>
   </section>;
 }
 

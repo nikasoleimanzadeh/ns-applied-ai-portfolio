@@ -126,11 +126,11 @@ export default function MarbetLab({ onBack }) {
   return <main className="shell mb2-page">
     <div className="mb2-nav"><button onClick={onBack}>← Back to Marbet case study</button><span>NS APPLIED AI / LAB 04</span></div>
     <header className="mb2-hero">
-      <div><p className="mb2-kicker">NLP / GROUNDED GENERATION</p><h1>Grounded by <em>design.</em></h1>
+      <div><p className="mb2-kicker">NLP / GROUNDED GENERATION</p><h1>Marbet <em>conversational AI</em></h1>
         <p>Explore a conversational assistant that generates answers from a fictional cruise guide. Inspect the sources, resolve ambiguous excursions and test follow-up questions.</p></div>
       <div className="mb2-mark"><strong>{entries.length}</strong><span>SOURCE PASSAGES</span><small>7 fictional ports · The Paper Coast</small></div>
     </header>
-    <div className="mb2-notice"><strong>INTERACTIVE RESEARCH PROTOTYPE</strong><p>Real hosted inference via Groq. The entire fictional guide and up to four previous exchanges are provided as context. Source IDs are validated; factual accuracy is not guaranteed. Avoid personal information.</p></div>
+    <div className="mb2-notice"><strong>SOURCE-GROUNDED CONVERSATIONAL AI</strong><p>Hosted GPT-OSS inference via Groq uses the fictional guide and up to four previous exchanges. Inspect validated citation identifiers and source passages to assess answer grounding. Avoid entering personal information.</p></div>
     <div className="mb2-metrics">
       <div><span>INFERENCE MODEL</span><strong>{modelName(config.model)}</strong><small>Hosted generative model</small></div>
       <div><span>CONTEXT WINDOW</span><strong>4 exchanges</strong><small>Session only · resettable</small></div>
@@ -143,12 +143,12 @@ export default function MarbetLab({ onBack }) {
         <div className="mb2-panel mb2-chat">
           <div className="mb2-panel-head"><div><span className="mb2-kicker">SESSION / LIVE</span><h3>Marbet<span>.</span></h3></div><button className="mb2-button" onClick={reset}>Reset session</button></div>
           <div className="mb2-thread" role="log" aria-label="Conversation" aria-live="polite">
-            {!turns.length && !pending && <div className="mb2-empty"><span className="mb2-empty-symbol">⌘</span><h3>Ask a grounded question.</h3><p>Explore the itinerary, compare activities or ask for an unavailable detail.</p><div className="mb2-prompts">{['How long is the trolley tour?', 'Can I go cycling in Reedhaven?', 'What excursions are available in Bellford?'].map(q => <button key={q} className="mb2-button" disabled={!ready} onClick={() => {setExample(null); send(q);}}>{q} ↗</button>)}</div></div>}
+            {!turns.length && !pending && <div className="mb2-empty"><span className="mb2-empty-symbol">⌘</span><h3>Start a conversation</h3><p>Explore the itinerary, compare activities or ask for an unavailable detail.</p><div className="mb2-prompts">{['How long is the trolley tour?', 'Can I go cycling in Reedhaven?', 'What excursions are available in Bellford?'].map(q => <button key={q} className="mb2-button" disabled={!ready} onClick={() => {setExample(null); send(q);}}>{q} ↗</button>)}</div></div>}
             {turns.map((t, i) => <article className="mb2-turn" key={i}>
               <div className="mb2-user"><span>PASSENGER / {String(i+1).padStart(2,'0')}</span><p>{t.question}</p></div>
               <div className="mb2-answer"><div className="mb2-answer-meta"><strong>MARBET</strong><span>{statuses[t.status]} · {formatMs(t.latency)}</span></div><p>{t.answer}</p>
                 {t.sources.length > 0 && <div className="mb2-citations">{t.sources.map(id => <button key={id} onClick={() => inspect(id)} title={titleFor(id)}>[{id}] Source ↗</button>)}</div>}
-                {t.item && <details className="mb2-reference"><summary>Reference answer (historical example)</summary><p>{t.item.reference} {(t.item.sources || []).map(id => `[${id}]`).join(' ')}</p><small>Manual comparison only. Not an automated accuracy score.</small></details>}
+                {t.item && <details className="mb2-reference"><summary>Reference answer (historical example)</summary><p>{t.item.reference} {(t.item.sources || []).map(id => `[${id}]`).join(' ')}</p><small>Reference for manual response comparison.</small></details>}
               </div></article>)}
             {pending && <article className="mb2-turn"><div className="mb2-user"><span>PASSENGER</span><p>{pending}</p></div><div className="mb2-answer"><span className="mb2-kicker" role="status">GENERATING GROUNDED RESPONSE…</span></div></article>}
             <div ref={end}/>
@@ -159,7 +159,7 @@ export default function MarbetLab({ onBack }) {
             <form onSubmit={e => {e.preventDefault(); const match = next && next.question.trim() === input.trim(); if (!match) {setExample(null); setExampleIndex(0);} send(input, turns, match ? next : null);}}>
               <label className="mb2-sr" htmlFor="mb2-input">Question</label><input id="mb2-input" ref={field} value={input} onChange={e => setInput(e.target.value)} maxLength={480} placeholder="Enter a question about the guide…" autoComplete="off" disabled={!!pending}/>
               <button type="submit" className="mb2-primary" disabled={!ready || !!pending || !input.trim()}>Send →</button>
-            </form><p>Public demo · limited inference quota · no simulated fallback</p>
+            </form><p>Public inference lab · shared API quota</p>
           </div>
         </div>
         <aside className="mb2-panel mb2-inspector" ref={inspector}>
@@ -174,6 +174,6 @@ export default function MarbetLab({ onBack }) {
         </aside>
       </div>
     </section>
-    <section className="mb2-section mb2-method"><p className="mb2-kicker">ENGINEERING / 03</p><h2>From context to answer.</h2><div className="mb2-flow">{[['01','Context','22 public passages and recent conversation.'],['02','Generation','GPT-OSS via the Groq API.'],['03','Validation','Structured output and citation-ID checks.']].map(([n,title,body]) => <div key={n}><span>{n}</span><h3>{title}</h3><p>{body}</p></div>)}</div><p className="mb2-muted">The original Python/Qwen hybrid benchmark is documented separately in the case study. Its results do not measure this API-based implementation. <a className="mb2-link" href="https://github.com/nikasoleimanzadeh/marbet-rag-chatbot" target="_blank" rel="noreferrer">Original research ↗</a></p></section>
+    <section className="mb2-section mb2-method"><p className="mb2-kicker">ENGINEERING / 03</p><h2>Inference architecture</h2><div className="mb2-flow">{[['01','Context','22 public passages and recent conversation.'],['02','Generation','GPT-OSS via the Groq API.'],['03','Validation','Structured output and citation-ID checks.']].map(([n,title,body]) => <div key={n}><span>{n}</span><h3>{title}</h3><p>{body}</p></div>)}</div><p className="mb2-muted">The case study documents the original Python/Qwen hybrid evaluation separately from the hosted generative architecture. <a className="mb2-link" href="https://github.com/nikasoleimanzadeh/marbet-rag-chatbot" target="_blank" rel="noreferrer">Original research ↗</a></p></section>
   </main>;
 }
